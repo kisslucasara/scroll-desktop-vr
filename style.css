@@ -3,7 +3,7 @@ body {
     margin: 0;
     font-family: Arial, sans-serif;
     background-color: #000;
-    overflow: hidden;
+    overflow: hidden; /* Prevents browser scroll bars */
 }
 
 /* 1. START SCREEN & MODES */
@@ -20,16 +20,11 @@ body {
 
 #startScreen.hidden { display: none; }
 
-.start-content {
-    text-align: center;
-    color: white;
-}
-
+.start-content { text-align: center; color: white; }
 .start-icon { font-size: 64px; margin-bottom: 20px; }
 .start-text { font-size: 28px; font-weight: bold; letter-spacing: 2px; }
 .start-subtext { font-size: 16px; opacity: 0.6; margin-bottom: 30px; }
 
-/* Mode Selection Buttons */
 .mode-buttons {
     display: flex;
     gap: 20px;
@@ -49,15 +44,9 @@ body {
     text-align: center;
     min-width: 200px;
 }
-
 .mode-btn span {
-    display: block;
-    font-size: 11px;
-    font-weight: normal;
-    margin-top: 5px;
-    color: #555;
+    display: block; font-size: 11px; font-weight: normal; margin-top: 5px; color: #555;
 }
-
 .mode-btn:hover { transform: scale(1.05); background: #f0f0f0; }
 
 /* 2. DESKTOP VIDEO PLAYER (Flat) */
@@ -65,7 +54,7 @@ body {
     position: fixed;
     top: 0; left: 0;
     width: 100%; height: 100%;
-    z-index: 100; /* Behind UI, but above A-Frame canvas if needed */
+    z-index: 100; 
     background: black;
     display: flex;
     justify-content: center;
@@ -75,79 +64,85 @@ body {
 #flatVideoContainer video {
     height: 100%;
     width: 100%;
-    object-fit: cover; /* Simulates full screen mobile */
-    max-width: 600px; /* Optional constraint for desktop to look like mobile */
+    object-fit: cover;
+    max-width: 600px; /* Constraints width on desktop to look like mobile */
 }
-
 #flatVideoContainer.hidden { display: none; }
 
-/* 3. NAVIGATION (Moved to Top) */
-.nav-hint {
+/* 3. NEW SCROLL HINT (Animation) */
+.scroll-hint {
     position: fixed;
-    top: 20px; /* Top of screen */
-    left: 50%;
+    bottom: 40px;
+    right: 40px;
+    z-index: 2000;
+    color: white;
+    text-align: center;
+    opacity: 0;
+    animation: fadeHint 4s ease-out forwards;
+    animation-delay: 1s;
+    pointer-events: none;
+}
+
+.mouse-icon {
+    width: 30px; height: 50px;
+    border: 2px solid white;
+    border-radius: 15px;
+    margin: 0 auto 10px;
+    position: relative;
+}
+
+.wheel {
+    width: 4px; height: 8px;
+    background: white;
+    border-radius: 2px;
+    position: absolute;
+    top: 8px; left: 50%;
     transform: translateX(-50%);
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    gap: 20px;
+    animation: scrollWheel 1.5s infinite;
 }
 
-.nav-arrow {
-    width: 50px; height: 50px;
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 50%;
-    display: flex;
-    align-items: center; justify-content: center;
-    color: white;
-    font-size: 24px;
-    cursor: pointer;
-    backdrop-filter: blur(5px);
-    border: 1px solid rgba(255,255,255,0.2);
-    user-select: none;
-    transition: all 0.2s;
+.hint-text {
+    font-size: 10px; letter-spacing: 2px; font-weight: bold;
 }
 
-.nav-arrow:hover { background: rgba(255, 255, 255, 0.3); transform: scale(1.1); }
-.nav-arrow:active { transform: scale(0.95); }
-
-.nav-label {
-    color: white;
-    font-size: 12px;
-    letter-spacing: 2px;
-    font-weight: bold;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+@keyframes scrollWheel {
+    0% { top: 8px; opacity: 1; }
+    100% { top: 25px; opacity: 0; }
 }
 
-/* 4. SOCIAL UI (Positioning) */
+@keyframes fadeHint {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* 4. SOCIAL UI */
 #social-ui {
     position: fixed;
-    right: 20px; /* Right side like TikTok */
+    right: 20px; 
     bottom: 100px;
     z-index: 1000;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 20px;
+    pointer-events: none; /* Allows scrolling "through" the empty space */
 }
 
 .video-info {
     position: fixed;
-    bottom: 40px;
-    left: 20px;
-    color: white;
-    font-size: 14px;
+    bottom: 40px; left: 20px;
+    color: white; font-size: 14px;
     z-index: 1000;
     text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    pointer-events: none;
 }
 
 .social-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    cursor: pointer;
-    color: white;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    cursor: pointer; color: white;
+    pointer-events: auto; /* Re-enables clicking for buttons */
 }
 
 .social-icon {
@@ -155,14 +150,13 @@ body {
     background: rgba(0,0,0,0.4);
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 24px;
-    transition: 0.2s;
+    font-size: 24px; transition: 0.2s;
 }
 
 .social-btn:hover .social-icon { background: rgba(50,50,50,0.6); transform: scale(1.1); }
 .social-count { font-size: 12px; font-weight: 600; text-shadow: 0 1px 2px black; }
 
-/* 5. TIME POPUP (Desktop Notification) */
+/* 5. TIME POPUP */
 .time-popup {
     position: fixed;
     top: 50%; left: 50%;
@@ -181,11 +175,7 @@ body {
     min-width: 280px;
 }
 
-.time-popup.active {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-}
-
+.time-popup.active { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .time-icon { font-size: 40px; margin-bottom: 15px; animation: shake 3s infinite; }
 .time-message { font-size: 22px; font-weight: bold; color: #FF0055; margin-bottom: 8px; }
 .time-sub { font-size: 14px; color: #ccc; }
@@ -200,15 +190,14 @@ body {
 }
 
 /* 6. MODE UTILITIES */
-/* Hide Social UI and Flat Player in VR Mode */
 body.mode-vr #social-ui,
 body.mode-vr .video-info,
 body.mode-vr #flatVideoContainer,
-body.mode-vr #timePopup {
+body.mode-vr #timePopup,
+body.mode-vr .scroll-hint {
     display: none !important;
 }
 
-/* Hide VR Scene in Desktop Mode */
 body.mode-desktop a-scene {
     visibility: hidden;
     pointer-events: none;

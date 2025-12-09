@@ -4,48 +4,37 @@ SCROLL VR - SPECULATIVE DESIGN LOGIC
 =====================================================
 */
 
-// =====================================================
-// 1. CONFIGURATION
-// =====================================================
-
 const CONFIG = {
-    totalVideos: 7,         // Total number of video pairs you have
-    timeInterval: 10000,    // 10 seconds real time = 1 hour fake time
-    popupDuration: 5000     // How long the notification stays visible
+    totalVideos: 7,         
+    timeInterval: 10000,    // 10 sec real time = 1 hour fake
+    popupDuration: 5000,     
+    scrollCooldown: 1000    // Wait 1s between scrolls to prevent skipping
 };
 
 const state = {
     currentVideo: 1,
     activeMode: null,       // 'desktop' or 'vr'
     fakeHours: 0,
-    timerId: null
+    timerId: null,
+    isScrolling: false      // Lock to prevent rapid scrolling
 };
 
 const elements = {
-    // Containers
     scene: null,
     startScreen: null,
     flatContainer: null,
     socialUI: null,
-    
-    // Media Elements
     videoSphere: null,
     flatPlayer: null,
-    
-    // UI - Time Notifications
     timePopup: null,
     timeMessage: null,
     vrTimeText: null,
-    
-    // UI - Buttons & Nav
     desktopBtn: null,
-    vrBtn: null,
-    prevArrow: null,
-    nextArrow: null
+    vrBtn: null
 };
 
 // =====================================================
-// 2. INITIALIZATION
+// INITIALIZATION
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', init);
@@ -68,51 +57,94 @@ function init() {
     
     elements.desktopBtn = document.getElementById('startDesktop');
     elements.vrBtn = document.getElementById('startVR');
-    elements.prevArrow = document.getElementById('prevArrow');
-    elements.nextArrow = document.getElementById('nextArrow');
 
     setupListeners();
 }
 
 function setupListeners() {
-    // Mode Selection Buttons
+    // Mode Selection
     elements.desktopBtn.addEventListener('click', () => startGame('desktop'));
     elements.vrBtn.addEventListener('click', () => startGame('vr'));
 
-    // Navigation Buttons
-    elements.prevArrow.addEventListener('click', () => changeVideo(-1));
-    elements.nextArrow.addEventListener('click', () => changeVideo(1));
-    
-    // Keyboard support
+    // --- NEW: Scroll & Swipe Logic ---
+
+    // 1. Mouse Wheel (Desktop)
+    window.addEventListener('wheel', handleWheelScroll, { passive: false });
+
+    // 2. Touch Swipe (Mobile)
+    let touchStartY = 0;
+    window.addEventListener('touchstart', (e) => {
+        touchStartY = e.changedTouches[0].screenY;
+    }, { passive: false });
+
+    window.addEventListener('touchend', (e) => {
+        const touchEndY = e.changedTouches[0].screenY;
+        handleSwipe(touchStartY, touchEndY);
+    }, { passive: false });
+
+    // 3. Keyboard (Arrows)
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeVideo(1);
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeVideo(-1);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') changeVideo(1);
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') changeVideo(-1);
     });
 }
 
 // =====================================================
-// 3. START LOGIC
+// SCROLL HANDLERS
+// =====================================================
+
+function handleWheelScroll(e) {
+    if (state.activeMode !== 'desktop') return;
+    
+    // Lock check
+    if (state.isScrolling) return;
+
+    // Detect direction (Positive Y = Scrolling Down = Next Video)
+    if (Math.abs(e.deltaY) > 20) {
+        state.isScrolling = true;
+        
+        const direction = e.deltaY > 0 ? 1 : -1;
+        changeVideo(direction);
+
+        // Cooldown reset
+        setTimeout(() => {
+            state.isScrolling = false;
+        }, CONFIG.scrollCooldown);
+    }
+}
+
+function handleSwipe(start, end) {
+    if (state.activeMode !== 'desktop') return;
+    
+    const threshold = 50; 
+    const distance = start - end; // + is swipe up (like scrolling down)
+
+    if (Math.abs(distance) > threshold) {
+        if (distance > 0) {
+            changeVideo(1); // Swipe Up -> Next Video
+        } else {
+            changeVideo(-1); // Swipe Down -> Prev Video
+        }
+    }
+}
+
+// =====================================================
+// START LOGIC
 // =====================================================
 
 function startGame(mode) {
     console.log(`Starting in ${mode} mode`);
     state.activeMode = mode;
     
-    // Hide Start Screen
     elements.startScreen.classList.add('hidden');
-    
-    // Apply Mode Class to Body (Controls visibility via CSS)
     document.body.classList.add(`mode-${mode}`);
 
-    // Initial Video Play
     playVideo(state.currentVideo);
-
-    // Start the Time Distortion Timer
     startDistortionTimer();
 }
 
 // =====================================================
-// 4. VIDEO CONTROL
+// VIDEO CONTROL
 // =====================================================
 
 function changeVideo(direction) {
@@ -126,29 +158,23 @@ function changeVideo(direction) {
 }
 
 function playVideo(index) {
-    console.log(`Playing video ${index} in ${state.activeMode} mode`);
+    console.log(`Playing video ${index}`);
 
     if (state.activeMode === 'desktop') {
-        // --- DESKTOP MODE ---
+        // Desktop Mode
         const desktopPath = `videos_vr/video${index}.mp4`; 
-        
         elements.flatContainer.classList.remove('hidden');
         elements.flatPlayer.src = desktopPath;
         elements.flatPlayer.play().catch(e => console.log("Auto-play blocked:", e));
         
-        // Ensure VR sphere is hidden
         if(elements.videoSphere) elements.videoSphere.setAttribute('visible', false);
 
     } else {
-        // --- VR MODE ---
-        // A-Frame uses Assets. We switch the source of the Sphere to the asset ID.
-        // We assume asset IDs are named "video1_asset", "video2_asset" etc.
+        // VR Mode
         const assetId = `#video${index}_asset`;
-        
         elements.videoSphere.setAttribute('src', assetId);
         elements.videoSphere.setAttribute('visible', true);
         
-        // Find the actual <video> tag in <a-assets> and play it
         const videoElement = document.querySelector(assetId);
         if (videoElement) {
             videoElement.currentTime = 0;
@@ -158,11 +184,10 @@ function playVideo(index) {
 }
 
 // =====================================================
-// 5. TIME DISTORTION NOTIFICATIONS
+// TIME DISTORTION
 // =====================================================
 
 function startDistortionTimer() {
-    // Every 10 seconds (CONFIG.timeInterval), add 1 hour to fake time
     state.timerId = setInterval(() => {
         state.fakeHours++;
         triggerNotification(state.fakeHours);
@@ -174,25 +199,18 @@ function triggerNotification(hours) {
     const message = `You have been scrolling for ${timeString}.`;
     const subMessage = "\nKeep going, you're doing great!";
 
-    console.log(`Time Distortion: ${timeString}`);
-
     if (state.activeMode === 'desktop') {
-        // 1. Show HTML Popup
         elements.timeMessage.textContent = message;
         elements.timePopup.classList.add('active');
         
-        // Hide after duration
         setTimeout(() => {
             elements.timePopup.classList.remove('active');
         }, CONFIG.popupDuration);
 
     } else {
-        // 2. Show VR Heads-Up Display
-        // Note: \n creates a new line in A-Frame
         elements.vrTimeText.setAttribute('value', message + subMessage);
         elements.vrTimeText.setAttribute('visible', true);
 
-        // Hide after duration
         setTimeout(() => {
             elements.vrTimeText.setAttribute('visible', false);
         }, CONFIG.popupDuration);

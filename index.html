@@ -19,7 +19,7 @@
             <div class="mode-buttons">
                 <button class="mode-btn" id="startDesktop">
                     DESKTOP MODE
-                    <span>(Social UI + Vertical Video)</span>
+                    <span>(Social Feed + Vertical Scroll)</span>
                 </button>
                 <button class="mode-btn" id="startVR">
                     VR MODE
@@ -63,14 +63,14 @@
         <div class="time-sub">You are doing great! Keep going.</div>
     </div>
 
-    <div class="nav-hint" id="navHint">
-        <div class="nav-arrow" id="prevArrow">←</div>
-        <div class="nav-label">SCROLL</div>
-        <div class="nav-arrow" id="nextArrow">→</div>
+    <div class="scroll-hint" id="scrollHint">
+        <div class="mouse-icon">
+            <div class="wheel"></div>
+        </div>
+        <div class="hint-text">SCROLL / SWIPE</div>
     </div>
 
     <a-scene vr-mode-ui="enabled: true">
-        
         <a-assets>
             <video id="video1_asset" src="videos_vr/video1.mp4" loop muted preload="auto" crossorigin="anonymous" playsinline></video>
             <video id="video2_asset" src="videos_vr/video2.mp4" loop muted preload="auto" crossorigin="anonymous" playsinline></video>
@@ -103,7 +103,6 @@
                 </a-text>
             </a-entity>
         </a-camera>
-        
     </a-scene>
 
     <script src="app.js"></script>
