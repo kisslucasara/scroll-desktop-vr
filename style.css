@@ -1,0 +1,215 @@
+/* Base Styles */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #000;
+    overflow: hidden;
+}
+
+/* 1. START SCREEN & MODES */
+#startScreen {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+
+#startScreen.hidden { display: none; }
+
+.start-content {
+    text-align: center;
+    color: white;
+}
+
+.start-icon { font-size: 64px; margin-bottom: 20px; }
+.start-text { font-size: 28px; font-weight: bold; letter-spacing: 2px; }
+.start-subtext { font-size: 16px; opacity: 0.6; margin-bottom: 30px; }
+
+/* Mode Selection Buttons */
+.mode-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.mode-btn {
+    padding: 15px 25px;
+    background: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    text-align: center;
+    min-width: 200px;
+}
+
+.mode-btn span {
+    display: block;
+    font-size: 11px;
+    font-weight: normal;
+    margin-top: 5px;
+    color: #555;
+}
+
+.mode-btn:hover { transform: scale(1.05); background: #f0f0f0; }
+
+/* 2. DESKTOP VIDEO PLAYER (Flat) */
+#flatVideoContainer {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 100; /* Behind UI, but above A-Frame canvas if needed */
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#flatVideoContainer video {
+    height: 100%;
+    width: 100%;
+    object-fit: cover; /* Simulates full screen mobile */
+    max-width: 600px; /* Optional constraint for desktop to look like mobile */
+}
+
+#flatVideoContainer.hidden { display: none; }
+
+/* 3. NAVIGATION (Moved to Top) */
+.nav-hint {
+    position: fixed;
+    top: 20px; /* Top of screen */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-arrow {
+    width: 50px; height: 50px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center; justify-content: center;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,255,255,0.2);
+    user-select: none;
+    transition: all 0.2s;
+}
+
+.nav-arrow:hover { background: rgba(255, 255, 255, 0.3); transform: scale(1.1); }
+.nav-arrow:active { transform: scale(0.95); }
+
+.nav-label {
+    color: white;
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+/* 4. SOCIAL UI (Positioning) */
+#social-ui {
+    position: fixed;
+    right: 20px; /* Right side like TikTok */
+    bottom: 100px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.video-info {
+    position: fixed;
+    bottom: 40px;
+    left: 20px;
+    color: white;
+    font-size: 14px;
+    z-index: 1000;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+.social-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    color: white;
+}
+
+.social-icon {
+    width: 45px; height: 45px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    transition: 0.2s;
+}
+
+.social-btn:hover .social-icon { background: rgba(50,50,50,0.6); transform: scale(1.1); }
+.social-count { font-size: 12px; font-weight: 600; text-shadow: 0 1px 2px black; }
+
+/* 5. TIME POPUP (Desktop Notification) */
+.time-popup {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background: rgba(20, 20, 20, 0.95);
+    border: 2px solid #FF0055;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    color: white;
+    z-index: 5000;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 50px rgba(255, 0, 85, 0.4);
+    min-width: 280px;
+}
+
+.time-popup.active {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.time-icon { font-size: 40px; margin-bottom: 15px; animation: shake 3s infinite; }
+.time-message { font-size: 22px; font-weight: bold; color: #FF0055; margin-bottom: 8px; }
+.time-sub { font-size: 14px; color: #ccc; }
+
+@keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    10% { transform: rotate(-10deg); }
+    20% { transform: rotate(10deg); }
+    30% { transform: rotate(-10deg); }
+    40% { transform: rotate(10deg); }
+    50% { transform: rotate(0deg); }
+}
+
+/* 6. MODE UTILITIES */
+/* Hide Social UI and Flat Player in VR Mode */
+body.mode-vr #social-ui,
+body.mode-vr .video-info,
+body.mode-vr #flatVideoContainer,
+body.mode-vr #timePopup {
+    display: none !important;
+}
+
+/* Hide VR Scene in Desktop Mode */
+body.mode-desktop a-scene {
+    visibility: hidden;
+    pointer-events: none;
+}

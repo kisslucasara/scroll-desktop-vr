@@ -1,0 +1,111 @@
+<!DOCTYPE html> 
+<html>
+<head>
+    <title>Scroll VR - Speculative Future</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="startScreen">
+        <div class="start-content">
+            <div class="start-icon">∞</div>
+            <div class="start-text">SCROLL PROTOCOL</div>
+            <div class="start-subtext">Select Experience Mode</div>
+            
+            <div class="mode-buttons">
+                <button class="mode-btn" id="startDesktop">
+                    DESKTOP MODE
+                    <span>(Social UI + Vertical Video)</span>
+                </button>
+                <button class="mode-btn" id="startVR">
+                    VR MODE
+                    <span>(Immersive + Time Distortion)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="flatVideoContainer" class="hidden">
+        <video id="flatPlayer" playsinline loop muted></video>
+    </div>
+
+    <div id="social-ui">
+        <div class="video-info">
+            <span id="viewCount">1.2M views</span> • 
+            <span id="uploadTime">2 hours ago</span>
+        </div>
+        
+        <div class="social-buttons">
+            <div class="social-btn" id="likeBtn">
+                <div class="social-icon">❤</div>
+                <div class="social-count" id="likeCount">45.2K</div>
+            </div>
+            
+            <div class="social-btn" id="commentBtn">
+                <div class="social-icon">💬</div>
+                <div class="social-count" id="commentCount">2.1K</div>
+            </div>
+            
+            <div class="social-btn share" id="shareBtn">
+                <div class="social-icon">↗</div>
+                <div class="social-count">Share</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="timePopup" class="time-popup">
+        <div class="time-icon">⏰</div>
+        <div class="time-message" id="timeMessage">You have been scrolling for 1 hour.</div>
+        <div class="time-sub">You are doing great! Keep going.</div>
+    </div>
+
+    <div class="nav-hint" id="navHint">
+        <div class="nav-arrow" id="prevArrow">←</div>
+        <div class="nav-label">SCROLL</div>
+        <div class="nav-arrow" id="nextArrow">→</div>
+    </div>
+
+    <a-scene vr-mode-ui="enabled: true">
+        
+        <a-assets>
+            <video id="video1_asset" src="videos_vr/video1.mp4" loop muted preload="auto" crossorigin="anonymous" playsinline></video>
+            <video id="video2_asset" src="videos_vr/video2.mp4" loop muted preload="auto" crossorigin="anonymous" playsinline></video>
+            <video id="video3_asset" src="videos_vr/video3.mp4" loop muted preload="auto" crossorigin="anonymous" playsinline></video>
+            <video id="video4_asset" src="videos_vr/video4.mp4" loop muted preload="auto" crossorigin="anonymous" playsinline></video>
+            <video id="video5_asset" src="videos_vr/video5.mp4" loop muted preload="auto" crossorigin="anonymous" playsinline></video>
+            <video id="video6_asset" src="videos_vr/video6.mp4" loop muted preload="auto" crossorigin="anonymous" playsinline></video>
+            <video id="video7_asset" src="videos_vr/video7.mp4" loop muted preload="auto" crossorigin="anonymous" playsinline></video>
+        </a-assets>
+        
+        <a-videosphere 
+            id="videoSphere"
+            src="#video1_asset"
+            rotation="0 -90 0">
+        </a-videosphere>
+        
+        <a-camera id="camera" look-controls="reverseMouseDrag: true; touchEnabled: true">
+            <a-entity position="0 0 -2.5">
+                <a-text 
+                    id="vrTimeText"
+                    value="" 
+                    align="center"
+                    color="#FF0055"
+                    width="4"
+                    visible="false"
+                    shader="msdf"
+                    font="kelsonsans"
+                    geometry="primitive: plane; width: 4.2; height: 1.5"
+                    material="color: black; opacity: 0.8; transparent: true">
+                </a-text>
+            </a-entity>
+        </a-camera>
+        
+    </a-scene>
+
+    <script src="app.js"></script>
+</body>
+</html>
